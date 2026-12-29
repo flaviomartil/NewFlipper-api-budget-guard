@@ -28,14 +28,14 @@ section{margin:18px 0}
 .chart.dense{gap:.4%}
 .slot{background:linear-gradient(#e7eeed 1px,transparent 1px) 0 0/100% 25%;height:126px;display:flex;align-items:end;border-bottom:1px solid #ccd9d7}
 .bar{width:100%;border-radius:5px 5px 0 0;background:#278b7e}
-.day:last-child .bar{background:#094c47}
-.day small{display:block;margin-top:7px;font-size:12px}
+.day:last-child .bar,.bucket:last-child .bar{background:#094c47}
+.day small,.bucket small{display:block;margin-top:7px;font-size:12px}
 table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;margin-top:12px}
 th,td{padding:12px 5px;border-bottom:1px solid #e7eeed}
 th{color:#54676c;font-size:13px;font-weight:550}
 td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere;max-width:230px}
 .scroll{overflow:auto}footer{line-height:1.7}summary{cursor:pointer;color:#087466;margin-top:16px}
-@media(max-width:550px){main{padding:16px 12px}section,.cap{padding:15px}.day small{font-size:10px}
+@media(max-width:550px){main{padding:16px 12px}section,.cap{padding:15px}.day small,.bucket small{font-size:10px}
 .chart.dense .day small{visibility:hidden;font-size:9px}
 .chart.dense .day:nth-child(3n+1) small,.chart.dense .day:last-child small{visibility:visible}
 table{font-size:12px}td:first-child{min-width:65px}td,th{padding:9px 3px}}
@@ -59,12 +59,12 @@ def _card(r):
     </div>"""
 
 
-def _bars(entries, dense: bool = False):
+def _bars(entries, dense: bool = False, item_class: str = "day"):
     peak = max([1, *(v for _, v, _ in entries)])
     bars = []
     for name, value, caption in entries:
         height = 0 if not value else max(1, 100 * value / peak)
-        bars.append(f"""<div class="day" title="{name} · {money(value)}"><div class="slot">
+        bars.append(f"""<div class="{item_class}" title="{name} · {money(value)}"><div class="slot">
             <div class="bar" style="height:{height:.2f}%"></div></div><small>{caption}</small></div>""")
     chart_class = "chart dense" if dense or len(entries) > 14 else "chart"
     return f"""<div class="{chart_class}" style="grid-template-columns:repeat({len(entries)},minmax(0,1fr))"
@@ -79,8 +79,8 @@ def render(budget, history_days: int = 14, *, demo: bool = False, days: int | No
     reports, groups, days, weeks, months = budget.snapshot(history_days)
     rows = [f"<tr><td>{day}</td><td>{money(value)}</td></tr>" for day, value in days]
     daily, peak = _bars([(day, value, day[-2:]) for day, value in days])
-    weekly, _ = _bars([(start, value, start[5:]) for start, value in weeks])
-    monthly, _ = _bars([(start, value, start[5:7]) for start, value in months])
+    weekly, _ = _bars([(start, value, start[5:]) for start, value in weeks], item_class="bucket")
+    monthly, _ = _bars([(start, value, start[5:7]) for start, value in months], item_class="bucket")
     labels = "".join(f"<tr><td>{escape(label)}</td><td>{count:,}</td>"
                      f"<td>{money(spent)}</td><td>{money(held)}</td></tr>"
                      for label, count, spent, held in groups)
